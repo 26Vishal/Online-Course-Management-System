@@ -1,0 +1,66 @@
+
+<!-- 
+ OCMS
+frontend and backend are completely separate and communicate using REST APIs.
+Backend Built using Django REST Framework
+built-in JavaScript tool to send and receive data
+security -> JWT Authentication
+
+Client Request  manage.py (server running)(DJANGO---httprequest  settings.py (config loaded)
+urls.py (routing) views.py (logic) serializers.py  models.py ((bluprint of table)
+PostgreSQL (data stored)  Response back to client
+
+User login Django Auth System check valid /invalid jwt token(access/refresh)
+acces authorixation header (JWT verfies token if expired or not)
+if valid send reponse to user
+
+
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OCMS - Online Course Management System</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <a href="index.html" class="logo">OCMS</a>
+            <div class="nav-links" id="nav-links">
+                <a href="index.html">Courses</a>
+                <a href="login.html" id="login-link">Login</a>
+                <a href="register.html" id="register-link">Register</a>
+                <a href="dashboard.html" id="dashboard-link" style="display:none;">Dashboard</a>
+                <a href="#" id="logout-btn" style="display:none;">Logout</a>
+            </div>
+        </nav>
+
+        <section class="hero">
+            <h1>Master New Skills Today</h1>
+            <p>Access high-quality courses taught by industry experts. Join thousands of students learning online.</p>
+            <a href="#courses" class="btn btn-primary">Browse Courses</a>
+        </section>
+
+        <section id="courses">
+            <h2 style="margin-bottom: 2rem;">Featured Courses</h2>
+            <div class="course-grid" id="course-list">
+                <!-- Courses will be loaded here -->
+            </div>
+        </section>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/course.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCourses();
+            updateUI();
+        });
+    </script>
+</body>
+</html>

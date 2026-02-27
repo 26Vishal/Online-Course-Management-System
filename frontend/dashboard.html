@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - OCMS</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <div class="container">
+        <nav>
+            <a href="index.html" class="logo">OCMS</a>
+            <div class="nav-links">
+                <a href="index.html">Courses</a>
+                <a href="#" id="logout-btn">Logout</a>
+            </div>
+        </nav>
+
+        <header style="margin: 3rem 0;">
+            <h1 id="welcome-msg">Welcome</h1>
+            <p id="user-role" style="color: var(--text-muted);"></p>
+        </header>
+
+        <div id="dashboard-content">
+            <!-- Content will be loaded dynamically based on role -->
+            <div id="student-section" style="display:none;">
+                <h2>My Enrollments</h2>
+                <div class="course-grid" id="enrolled-courses"></div>
+            </div>
+
+            <div id="instructor-section" style="display:none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <h2>My Courses</h2>
+                    <button class="btn btn-primary">Create New Course</button>
+                </div>
+                <div class="course-grid" id="taught-courses"></div>
+            </div>
+
+            <div id="admin-section" style="display:none; margin-top: 2rem;">
+                <h2>Platform Analytics</h2>
+                <div id="analytics-data" style="margin-top: 1rem; display: flex; gap: 2rem;">
+                    <!-- Stats cards -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = await apiRequest('accounts/me/', 'GET');
+            if (user.id) {
+                document.getElementById('welcome-msg').innerText = `Welcome, ${user.full_name}`;
+                document.getElementById('user-role').innerText = `Role: ${user.role}`;
+
+                if (user.role === 'STUDENT') {
+                    document.getElementById('student-section').style.display = 'block';
+                } else if (user.role === 'INSTRUCTOR') {
+                    document.getElementById('instructor-section').style.display = 'block';
+                } else if (user.role === 'ADMIN') {
+                    document.getElementById('admin-section').style.display = 'block';
+                    loadAnalytics();
+                }
+            } else {
+                window.location.href = 'login.html';
+            }
+        });
+
+        async function loadAnalytics() {
+            const stats = await apiRequest('dashboard/analytics/', 'GET');
+            const target = document.getElementById('analytics-data');
+            target.innerHTML = `
+                <div class="card" style="padding: 1.5rem; flex: 1;">
+                    <p style="color: var(--text-muted);">Total Users</p>
+                    <h2 style="font-size: 2rem;">${stats.total_users}</h2>
+                </div>
+                <div class="card" style="padding: 1.5rem; flex: 1;">
+                    <p style="color: var(--text-muted);">Enrollments</p>
+                    <h2 style="font-size: 2rem;">${stats.total_enrollments}</h2>
+                </div>
+                <div class="card" style="padding: 1.5rem; flex: 1;">
+                    <p style="color: var(--text-muted);">Avg Rating</p>
+                    <h2 style="font-size: 2rem;">${stats.avg_rating.toFixed(1)} / 5</h2>
+                </div>
+            `;
+        }
+    </script>
+</body>
+
+</html>
